@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
 
+class ApiError extends Error {
+  constructor(message, status) {
+    super(`${message} (HTTP ${status})`)
+    this.status = status
+  }
+}
+
 export async function request(path, { token, method = 'GET', body, signal } = {}) {
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
@@ -20,10 +27,11 @@ export async function request(path, { token, method = 'GET', body, signal } = {}
 
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    const message = response.status === 401
-      ? 'Nieprawidłowe dane logowania lub wygasła sesja.'
-      : (data?.message || data?.title || 'Nie udało się pobrać danych z API. Sprawdź, czy backend działa.')
-    throw new Error(`${message} (HTTP ${response.status})`)
+    let fallback = 'Nie udało się pobrać danych z API. Sprawdź, czy backend działa.'
+    if (response.status === 401) fallback = 'Nieprawidłowe dane logowania lub wygasła sesja.'
+    if (response.status === 403) fallback = 'Nie masz uprawnień do wykonania tej operacji.'
+    const validation = Object.values(data?.errors ?? {}).flat().find((value) => typeof value === 'string' && value)
+    throw new ApiError(data?.detail || data?.message || validation || data?.title || fallback, response.status)
   }
   if (response.status !== 204 && data === null) {
     throw new Error('Backend nie zwrócił danych JSON. Sprawdź połączenie z API.')
@@ -45,7 +53,7 @@ export function useApiData(path, { token, interval, revision } = {}) {
         const data = await request(path, { token, signal: controller.signal })
         if (!controller.signal.aborted) setResult({ path, token, revision, data })
       } catch (error) {
-        if (!controller.signal.aborted) setResult({ path, token, revision, error: error.message })
+        if (!controller.signal.aborted) setResult({ path, token, revision, error: error.message, status: error.status })
       } finally {
         if (interval && !controller.signal.aborted) timer = setTimeout(load, interval)
       }

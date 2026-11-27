@@ -1,0 +1,410 @@
+@media (width < 768px) {
+  :is(.app-mobile, .projector:not(.projector-desktop)) {
+    --mobile-bg: #0b0d0f;
+    --mobile-surface: #181a1b;
+    --mobile-line: #27292b;
+    --mobile-text: #f2f4f6;
+    --mobile-secondary: #cbcdd4;
+    --mobile-muted: #a4a4a8;
+    --mobile-detail: #9aa4b1;
+    --mobile-accent: #50cfac;
+    --mobile-favorite: #ce4b65;
+    --mobile-error: #ff747e;
+    --mobile-tab-height: calc(53px + max(4px, env(safe-area-inset-bottom)));
+    background: var(--mobile-bg);
+    color: var(--mobile-text);
+    color-scheme: dark;
+    min-height: 100dvh;
+    font: 16px/1.375 system-ui, sans-serif;
+    letter-spacing: normal;
+  }
+
+  .app-mobile[data-contrast='high'] {
+    --mobile-bg: #000;
+    --mobile-surface: #202225;
+    --mobile-line: #505256;
+    --mobile-text: #fff;
+    --mobile-secondary: #f0f0f3;
+    --mobile-muted: #d1d2d7;
+    --mobile-detail: #c7cfdb;
+    --mobile-accent: #7cebc9;
+    --mobile-favorite: #ff7b92;
+    --mobile-error: #ffadb1;
+  }
+
+  .app-mobile *, .app-mobile *::before, .app-mobile *::after {
+    box-sizing: border-box;
+  }
+
+  .app-mobile main {
+    min-width: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(var(--mobile-tab-height) + 14px) env(safe-area-inset-left);
+  }
+
+  .app-mobile .ui-icon {
+    display: block;
+    flex: none;
+  }
+
+  .app-mobile .ui-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app-mobile :focus-visible {
+    outline: 2px solid var(--mobile-accent);
+    outline-offset: 2px;
+  }
+
+  .app-mobile a { color: inherit; }
+  .app-mobile :is(button, input, select) { font: inherit; }
+  .app-mobile button:disabled { opacity: 0.55; }
+  .app-mobile h1, .app-mobile h2, .app-mobile h3 { line-height: 1.2; }
+  .app-mobile h1 { font-size: 26px; }
+  .app-mobile h2 { font-size: 24px; }
+  .app-mobile [role='alert'] { color: var(--mobile-error); }
+  .app-mobile .action-notice { margin: 8px 16px; font-size: 13px; }
+  .app-mobile .action-notice[role='status'] { color: var(--mobile-accent); }
+
+  .mobile-tabs {
+    position: fixed;
+    z-index: 2;
+    inset: auto 0 0;
+    padding: 5px calc(8px + env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    border-top: 1px solid var(--mobile-line);
+    background: var(--mobile-bg);
+  }
+
+  .mobile-tabs ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .mobile-tabs a {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    color: var(--mobile-muted);
+  }
+
+  .mobile-tabs a[aria-current='page'] { color: var(--mobile-text); }
+  .mobile-tabs .ui-icon { width: 30px; height: 30px; }
+
+  .mobile-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 4px 0 8px;
+    padding-inline: 24px;
+  }
+
+  .mobile-page-heading h1 { flex: 1; margin: 0; }
+
+  .app-mobile .mobile-icon-button,
+  .app-mobile .track-actions :is(a, button) {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    min-width: 36px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--mobile-muted);
+    text-decoration: none;
+  }
+
+  .app-mobile .mobile-icon-button { min-width: 44px; }
+  .app-mobile .track-actions a { color: var(--mobile-text); }
+  .app-mobile .track-actions .track-favorite[aria-pressed='true'] { color: var(--mobile-favorite); }
+
+  .app-mobile .track-list {
+    display: grid;
+    gap: 14px;
+    padding: 6px 15px 18px;
+    margin: 0;
+    list-style: none;
+  }
+
+  .app-mobile .track {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    min-height: 48px;
+    gap: 9px;
+  }
+
+  .app-mobile .track-cover {
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--mobile-surface);
+  }
+
+  .app-mobile .track-cover-placeholder { display: grid; place-items: center; color: var(--mobile-detail); }
+  .app-mobile .track-cover-label { display: none; }
+  .app-mobile .track .track-body { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .app-mobile .track-info { flex: 1; min-width: 0; }
+  .app-mobile .track-info :is(h3, p) { margin: 0; overflow-wrap: anywhere; }
+  .app-mobile .track-info h3 { color: var(--mobile-secondary); font-size: 16px; font-weight: 600; }
+  .app-mobile .track-info p { color: var(--mobile-muted); font-size: 13px; font-weight: 600; }
+  .app-mobile .track .track-info :is(h3, p) { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .app-mobile .track .track-info p { -webkit-line-clamp: 1; }
+  .app-mobile .track-meta, .app-mobile .track-actions { display: flex; flex: none; align-items: center; }
+  .app-mobile .track-duration { color: var(--mobile-detail); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .app-mobile .track-actions .ui-icon { width: 21px; height: 21px; }
+
+  .mobile-radio .has-track > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .mobile-radio .current-track {
+    --hero-height: min(114vw, 53dvh, 600px);
+    position: relative;
+    padding-top: var(--hero-height);
+  }
+
+  .mobile-radio .current-track > .track-cover {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--hero-height);
+    border-radius: 0;
+  }
+
+  .mobile-radio .current-track::after {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--hero-height);
+    background: linear-gradient(transparent 32%, rgb(11 13 15 / 25%) 67%, var(--mobile-bg));
+    pointer-events: none;
+    content: '';
+  }
+
+  .mobile-radio .current-track .track-info {
+    position: absolute;
+    z-index: 1;
+    inset: auto 24px 35px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .mobile-radio .current-track h3 { color: var(--mobile-text); font-size: 26px; font-weight: 700; }
+  .mobile-radio .current-track .track-info p { color: var(--mobile-secondary); font-size: 19px; font-weight: 400; }
+  .mobile-radio .track-meter { position: relative; height: 5px; background: linear-gradient(to right, var(--mobile-text) var(--played), var(--mobile-muted) var(--played)); }
+  .mobile-radio .track-meter::after {
+    position: absolute;
+    top: -2px;
+    left: clamp(0px, calc(var(--played) - 4px), calc(100% - 9px));
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--mobile-text);
+    content: '';
+  }
+  .mobile-radio .track-meter progress { display: block; width: 100%; height: 100%; opacity: 0; }
+  .mobile-radio .track-times, .mobile-radio .current-track .track-meta { display: none; }
+  .mobile-radio .mobile-queue .track-list { padding: 12px 9px; gap: 12px; }
+  .mobile-queue li {
+    background: linear-gradient(to right, var(--mobile-surface) var(--track-length), transparent 0) left / calc(100% - 80px) 100% no-repeat;
+    border-radius: 3px;
+  }
+  .app-mobile .mobile-queue-heading { margin: 0 16px; font-size: 16px; }
+  .mobile-idle-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--mobile-surface);
+  }
+  .mobile-idle-icon .ui-icon { width: 36px; height: 36px; }
+
+  .mobile-empty {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 36px 24px;
+    text-align: center;
+  }
+  .mobile-empty :is(h2, p) { margin: 0; }
+  .mobile-empty p { color: var(--mobile-muted); font-size: 13px; }
+  .mobile-empty > .ui-icon { width: 32px; height: 32px; color: var(--mobile-detail); }
+
+  .app-mobile .mobile-action,
+  .app-mobile .admin-page button,
+  .app-mobile .account-details + button,
+  .app-mobile .search-pagination button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 28px;
+    background: var(--mobile-surface);
+    color: var(--mobile-text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .voting-page .track-search form { position: relative; margin: 0 14px; }
+  .voting-page .track-search input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px 0 42px;
+    border: 0;
+    border-radius: 25px;
+    background: var(--mobile-surface);
+    color: var(--mobile-text);
+  }
+  .voting-page .track-search input::placeholder { color: var(--mobile-muted); }
+  .voting-page .search-submit {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    border: 0;
+    background: transparent;
+    color: var(--mobile-muted);
+  }
+  .voting-page .track-search .track-list { margin-top: 18px; }
+  .mobile-vote-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 22px 24px 24px; }
+  .mobile-vote-heading h2, .mobile-vote-heading p { margin: 0; }
+  .mobile-vote-heading p { color: var(--mobile-muted); font-size: 13px; }
+  .app-mobile .track-votes { display: flex; flex: none; align-items: center; margin: 0; color: var(--mobile-secondary); }
+  .app-mobile .track-list-votes .track-votes:has(button) { position: relative; }
+  .app-mobile .track-votes:has(button) > span { position: absolute; right: 13px; pointer-events: none; font-size: 13px; }
+  .app-mobile .track-vote {
+    display: flex;
+    align-items: center;
+    min-width: 76px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--mobile-surface);
+    color: var(--mobile-muted);
+  }
+  .app-mobile .track-vote[aria-pressed='true'] { color: var(--mobile-accent); background: color-mix(in srgb, var(--mobile-accent) 14%, var(--mobile-surface)); }
+  .app-mobile .track-votes:has([aria-pressed='true']) { color: var(--mobile-accent); }
+  .app-mobile .voting-page .track-list-votes .track-favorite { display: none; }
+  .app-mobile .vote-row-duration { display: block; color: var(--mobile-detail); font-size: 11px; }
+  .app-mobile .voting-page .track-list-votes .track-duration { display: none; }
+  .app-mobile :is(.radio-voting, .mobile-queue, .radio-favorites, .track-search) > p { margin-inline: 16px; }
+
+  .mobile-sort-sheet {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 24px 24px max(24px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 24px 24px 0 0;
+    background: var(--mobile-bg);
+    color: var(--mobile-text);
+  }
+  .mobile-sort-sheet::backdrop { background: #0009; }
+  .mobile-sort-sheet h2 { margin: 0 0 8px; }
+  .mobile-sort-sheet > button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 59px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--mobile-line);
+    background: transparent;
+    color: inherit;
+  }
+  .mobile-sort-sheet > button .ui-icon { color: var(--mobile-accent); }
+  .mobile-sort-sheet .mobile-action { width: 100%; margin-top: 12px; }
+
+  .mobile-option-list { list-style: none; padding: 0; margin: 0 24px; }
+  .mobile-option-list li { border-bottom: 1px solid var(--mobile-line); }
+  .mobile-option-list small, .mobile-history time { display: block; color: var(--mobile-muted); font-size: 13px; }
+  .mobile-filters > div { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .app-mobile .mobile-filters button[aria-pressed='true'] { background: var(--mobile-text); color: var(--mobile-bg); }
+  .mobile-history .track-list { padding-inline: 0; }
+  .mobile-option-list a, .mobile-contrast-row {
+    display: flex;
+    align-items: center;
+    min-height: 59px;
+    gap: 14px;
+    padding: 9px 0;
+    text-decoration: none;
+  }
+  .mobile-option-list a span, .mobile-contrast-row span { flex: 1; }
+  .mobile-option-list a .ui-icon { color: var(--mobile-secondary); }
+  .mobile-option-list a .ui-icon:last-child { color: var(--mobile-muted); }
+  .mobile-preferences > :not(header), .app-mobile .admin-page { margin-inline: 24px; }
+  .mobile-preferences .mobile-page-heading { padding-left: 8px; }
+  .mobile-preferences li:not(:has(a)) { padding: 12px 0; }
+  .mobile-contrast-row { border-bottom: 1px solid var(--mobile-line); }
+  .mobile-contrast-row small { display: block; color: var(--mobile-muted); }
+  .mobile-contrast-row input {
+    appearance: none;
+    display: grid;
+    align-items: center;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    padding: 3px;
+    border-radius: 20px;
+    background: var(--mobile-line);
+  }
+  .mobile-contrast-row input::before { width: 20px; height: 20px; border-radius: 50%; background: var(--mobile-text); content: ''; }
+  .mobile-contrast-row input:checked { justify-items: end; background: var(--mobile-accent); }
+  .account-details dt { color: var(--mobile-muted); font-size: 13px; }
+  .account-details dd { margin: 0 0 14px; }
+  .app-mobile .admin-page { overflow-wrap: anywhere; }
+  .app-mobile .admin-page :is(button, input, select, fieldset) { min-width: 0; max-width: 100%; }
+  .app-mobile .admin-page :is(input, select) { padding: 8px; border: 1px solid var(--mobile-line); border-radius: 8px; background: var(--mobile-surface); color: inherit; }
+  .app-mobile .admin-page button[aria-pressed='true'] { color: var(--mobile-bg); background: var(--mobile-text); }
+
+  :root[data-theme] .login-screen {
+    --auth-bg: #0b0d0f;
+    --auth-field: #181a1b;
+    --auth-text: #f2f4f6;
+    --auth-muted: #a4a4a8;
+    color-scheme: dark;
+    padding-inline: 24px;
+  }
+  .login-screen .auth-description { margin-bottom: 40px; }
+  .login-screen .auth-fields { gap: 15px; }
+  .login-screen .auth-fields input { min-height: 51px; }
+  :root[data-theme] .login-screen[data-contrast='high'] {
+    --auth-bg: #000;
+    --auth-field: #202225;
+    --auth-text: #fff;
+    --auth-muted: #d1d2d7;
+  }
+}
+
+@media (width < 768px) and (prefers-reduced-motion: no-preference) {
+  .mobile-radio .current-track .track-info {
+    animation: mobile-caption-in 230ms ease-out;
+  }
+
+  @keyframes mobile-caption-in {
+    from { opacity: 0; transform: translateY(9px); }
+  }
+}

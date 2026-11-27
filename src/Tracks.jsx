@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getTrackDetails } from './api.js'
+import Icon from './Icon.jsx'
 
 function formatTime(ms) {
   const seconds = Math.floor(Math.max(0, ms || 0) / 1000)
@@ -12,9 +13,9 @@ export function RequestState({ result }) {
   return null
 }
 
-function Track({ track, large = false, actions, onVote }) {
+function Track({ track, large = false, actions, onVote, readOnly, showVotes }) {
   const id = track.songId ?? track.id
-  const needsDetails = track.source === undefined
+  const needsDetails = !(track.artistName || track.artist) || (!readOnly && track.source === undefined && !track.spotifyId)
   const [details, setDetails] = useState(null)
 
   useEffect(() => {
@@ -35,74 +36,101 @@ function Track({ track, large = false, actions, onVote }) {
     ? `https://open.spotify.com/track/${spotifyId}`
     : `https://open.spotify.com/search/${encodeURIComponent(`${track.title} ${artist || ''}`.trim())}`
   const favorite = actions?.favorites.some((item) => item.id === id)
-  const elapsedMs = Math.min((track.elapsedSeconds ?? 0) * 1000, track.durationMs)
+  const elapsedMs = Math.max(0, Math.min((track.elapsedSeconds ?? 0) * 1000, track.durationMs))
+  const hasProgress = large && track.elapsedSeconds !== undefined && track.durationMs > 0
+  const showDuration = !hasProgress
   const size = large ? 240 : 56
 
   return (
-    <article>
-      {cover ? <img src={cover} width={size} height={size} alt={`Okładka: ${track.title}`} /> : <p>Brak okładki</p>}
-      <h3>{track.title}</h3>
-      <p>{artist || 'Nieznany wykonawca'} · {formatTime(track.durationMs)}</p>
-      {large && track.elapsedSeconds !== undefined && track.durationMs > 0 && (
-        <p>
-          <progress aria-label="Postęp odtwarzania" value={elapsedMs} max={track.durationMs} />
-          {' '}{formatTime(elapsedMs)} / {formatTime(track.durationMs)}
-          {track.isPaused && ' · Wstrzymano'}
-        </p>
-      )}
-      <p>
-        <a href={spotifyUrl} target="_blank" rel="noreferrer">
-          {hasSpotifyId ? 'Słuchaj w Spotify' : 'Szukaj w Spotify'}
-        </a>
-        {actions && id && (
-          <>
-            {' '}
-            <button type="button" disabled={!actions.canFavorite || actions.busy} onClick={() => actions.toggleFavorite(id, favorite)}>
-              {favorite ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}
-            </button>
-          </>
+    <article className={large ? 'current-track' : 'track'}>
+      {cover
+        ? <img className="track-cover" src={cover} width={size} height={size} alt="" loading={large ? 'eager' : 'lazy'} />
+        : <div className="track-cover track-cover-placeholder"><Icon name="note" /><span className="track-cover-label">Brak okładki</span></div>}
+      <div className="track-body">
+        <div className="track-info">
+          <h3 title={large ? undefined : track.title}>{track.title}</h3>
+          <p title={large ? undefined : artist}>{artist || 'Nieznany wykonawca'}</p>
+          {onVote && <span className="vote-row-duration">{formatTime(track.durationMs)}</span>}
+        </div>
+        {(showVotes || onVote) && (
+          <p className="track-votes">
+            <span><span className="ui-label">Głosy: </span>{track.votesCount}</span>
+            {onVote && (
+              <button className="track-vote" type="button"
+                disabled={!actions.signedIn || actions.busy || actions.canVote === false || Boolean(track.status && track.status !== 'queued')}
+                aria-pressed={Boolean(track.hasVoted)}
+                title={track.hasVoted ? 'Cofnij głos' : 'Zagłosuj'} onClick={() => onVote(track)}>
+                <Icon name="check" /><span className="ui-label">{track.hasVoted ? 'Cofnij głos' : 'Zagłosuj'}</span>
+              </button>
+            )}
+          </p>
         )}
-        {actions?.propose && (
-          <>
-            {' '}
-            <button type="button" disabled={actions.busy} onClick={() => actions.propose(id)}>
-              Zgłoś utwór
-            </button>
-          </>
+        {(showDuration || !readOnly) && (
+          <div className="track-meta">
+            {showDuration && <span className="track-duration">{formatTime(track.durationMs)}</span>}
+            {!readOnly && (
+              <div className="track-actions">
+                {actions?.propose && (
+                  <button type="button" disabled={actions.busy || actions.canPropose === false} title="Zgłoś utwór" onClick={() => actions.propose(id)}>
+                    <Icon name="plus" /><span className="ui-label">Zgłoś utwór</span>
+                  </button>
+                )}
+                <a href={spotifyUrl} target="_blank" rel="noreferrer" title={hasSpotifyId ? 'Słuchaj w Spotify' : 'Szukaj w Spotify'}>
+                  <Icon name="spotify" /><span className="ui-label">{hasSpotifyId ? 'Słuchaj w Spotify' : 'Szukaj w Spotify'}</span>
+                </a>
+                {actions && id && (
+                  <button className="track-favorite" type="button" disabled={!actions.canFavorite || actions.busy}
+                    aria-pressed={Boolean(favorite)} title={favorite ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}
+                    onClick={() => actions.toggleFavorite(id, favorite)}>
+                    <Icon name="heart" filled={favorite} />
+                    <span className="ui-label">{favorite ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         )}
-      </p>
-      {onVote && (
-        <p>
-          Głosy: {track.votesCount}{' '}
-          <button type="button" disabled={!actions.signedIn || actions.busy} onClick={() => onVote(track)}>
-            {track.hasVoted ? 'Cofnij głos' : 'Zagłosuj'}
-          </button>
-        </p>
-      )}
+        {hasProgress && (
+          <div className="track-progress">
+            <div className="track-meter" style={{ '--played': `${elapsedMs / track.durationMs * 100}%` }}>
+              <progress aria-label="Postęp odtwarzania" value={elapsedMs} max={track.durationMs} />
+            </div>
+            <div className="track-times">
+              <span>{formatTime(elapsedMs)}</span>{' '}
+              {track.isPaused && <span>Wstrzymano</span>}{' '}
+              <span>{formatTime(track.durationMs)}</span>
+            </div>
+          </div>
+        )}
+      </div>
     </article>
   )
 }
 
-export function NowPlaying({ status, actions }) {
+export function NowPlaying({ status, actions, readOnly }) {
   const track = status.data?.nowPlaying
   return (
-    <section aria-labelledby="now-playing">
+    <section className={track ? 'now-playing has-track' : 'now-playing'} aria-labelledby="now-playing">
       <h2 id="now-playing">Teraz gra</h2>
       <RequestState result={status} />
       {track
-        ? <Track key={track.songId} track={track} large actions={actions} />
+        ? <Track key={track.songId} track={track} large actions={actions} readOnly={readOnly} />
         : status.data && <p>{status.data.message || 'Nic teraz nie gra.'}</p>}
     </section>
   )
 }
 
-export function TrackList({ tracks, actions, onVote, empty }) {
+export function TrackList({ tracks, actions, onVote, empty, readOnly, showVotes, showDurationBars, showVoteBars }) {
   if (!tracks.length) return <p>{empty}</p>
+  const showBars = showDurationBars || showVoteBars
+  const barValue = (track) => (showVoteBars ? track.votesCount : track.durationMs) ?? 0
+  const maxValue = showBars ? Math.max(1, ...tracks.map(barValue)) : 1
   return (
-    <ol>
+    <ol className={`track-list${showVotes ? ' track-list-votes' : ''}`} role="list">
       {tracks.map((track) => (
-        <li key={track.queueItemId ?? track.songId ?? track.id}>
-          <Track track={track} actions={actions} onVote={onVote} />
+        <li key={track.queueItemId ?? track.songId ?? track.id}
+          style={showBars ? { '--track-length': `${barValue(track) / maxValue * 100}%` } : undefined}>
+          <Track track={track} actions={actions} onVote={onVote} readOnly={readOnly} showVotes={showVotes} />
         </li>
       ))}
     </ol>

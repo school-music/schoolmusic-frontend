@@ -4,6 +4,7 @@ import { BreakPicker, Favorites, Home, Projector, VotingList } from './RadioView
 import { SearchDialog, TrackSearch } from './Search.jsx'
 import { Account, Options, Registration, Settings, ThemePicker } from './Preferences.jsx'
 import Statistics from './Statistics.jsx'
+import Presentation from './Presentation.jsx'
 import AdminPanel from './admin/AdminPanel.jsx'
 import Icon from './Icon.jsx'
 import useSessionRefresh from './useSessionRefresh.js'
@@ -19,6 +20,7 @@ const desktopMenu = [
   ['ustawienia', 'Ustawienia', 'settings'],
   ['statystyki', 'Statystyki', 'chart'],
   ['projektor', 'Projektor', 'cast'],
+  ['prezentacja', 'Prezentacja', 'presentation'],
 ]
 const mobileMenu = [
   ['glowna', 'Radio', 'playlist'],
@@ -63,7 +65,7 @@ function useMobileLayout() {
 
 function Navigation({ page, isMobile, canOpenAdminPanel, onOpenSearch }) {
   const items = isMobile ? mobileMenu : desktopMenu
-  const optionPages = ['konto', 'styl', 'informacje', 'ustawienia', 'statystyki', 'historia', adminPage]
+  const optionPages = ['konto', 'styl', 'informacje', 'ustawienia', 'statystyki', 'historia', 'prezentacja', adminPage]
   let activePage = page
   if (isMobile && optionPages.includes(page)) activePage = 'opcje'
   if (isMobile && page === 'szukaj') activePage = 'glosowanie'
@@ -312,6 +314,7 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
         {page === 'informacje' && <RadioInformation />}
         {page === 'statystyki' && <Statistics isMobile={isMobile} />}
         {page === 'historia' && <Statistics isMobile={isMobile} history />}
+        {page === 'prezentacja' && <Presentation session={session} isMobile={isMobile} />}
         {page === adminPage && (
           <div className="admin-page">
             {isMobile && <a href="#opcje" className="mobile-icon-button" aria-label="Wróć do opcji"><Icon name="back" /></a>}

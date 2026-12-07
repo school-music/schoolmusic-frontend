@@ -13,6 +13,7 @@ const paths = {
   settings: <><path d="M10 3h4l.6 2.7 2.2 1.2 2.6-.8 2 3.5-2 1.9v1l2 1.9-2 3.5-2.6-.8-2.2 1.2L14 21h-4l-.6-2.7-2.2-1.2-2.6.8-2-3.5 2-1.9v-1l-2-1.9 2-3.5 2.6.8 2.2-1.2L10 3Z" /><circle cx="12" cy="12" r="3" /></>,
   chart: <path d="M4 20v-7h3v7m3 0V4h3v16m3 0v-10h3v10" />,
   cast: <path d="M3 7V4h18v15h-7M3 11a8 8 0 0 1 8 8m-8-4a4 4 0 0 1 4 4m-4 0h.01" />,
+  presentation: <><path d="M2 4h20M4 4v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4M12 15v6m-4 0 4-4 4 4" /></>,
   shield: <path d="m12 22 5-3a6 6 0 0 0 3-5V5l-8-3-8 3v9a6 6 0 0 0 3 5l5 3Zm-3-10 2 2 4-4" />,
   heart: <path d="M20.8 4.7a5.2 5.2 0 0 0-7.4 0L12 6.1l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21l8.8-8.9a5.2 5.2 0 0 0 0-7.4Z" />,
   spotify: <><circle cx="12" cy="12" r="11" stroke="none" fill="currentColor" /><path d="M5.9 9.2c4.3-1.2 8.8-.5 12.2 1.4m-11.3 2c3.3-.9 7-.4 9.8 1.2m-9 2a10 10 0 0 1 7.5.9" stroke="var(--pc-bg, var(--mobile-bg))" strokeWidth="1.5" /></>,

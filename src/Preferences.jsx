@@ -96,6 +96,7 @@ export function Options({ canOpenAdminPanel }) {
     ['styl', 'Style', 'palette'],
     ['informacje', 'Informacje', 'info'],
     ['projektor', 'Projektor', 'cast'],
+    ['prezentacja', 'Prezentacja', 'presentation'],
     ...(canOpenAdminPanel ? [['administracja', 'Panel administratora', 'shield']] : []),
   ]
   return (

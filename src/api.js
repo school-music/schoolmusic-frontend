@@ -8,16 +8,17 @@ class ApiError extends Error {
 }
 
 export async function request(path, { token, method = 'GET', body, signal } = {}) {
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const headers = { Accept: 'application/json' }
   if (token) headers.Authorization = `Bearer ${token}`
-  if (body) headers['Content-Type'] = 'application/json'
+  if (body && !isFormData) headers['Content-Type'] = 'application/json'
 
   let response
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
       signal,
     })
   } catch (error) {

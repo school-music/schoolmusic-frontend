@@ -841,6 +841,309 @@
     margin-inline: auto;
   }
 
+  .desktop-presentation {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .desktop-presentation .presentation-heading {
+    margin-bottom: 20px;
+  }
+
+  .desktop-presentation h1 {
+    margin: 0;
+  }
+
+  .desktop-presentation .presentation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .desktop-presentation .presentation-player-card {
+    grid-column: 1 / -1;
+  }
+
+  .desktop-presentation .presentation-card {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--pc-border);
+    border-radius: 10px;
+    background: var(--pc-surface);
+  }
+
+  .desktop-presentation .presentation-card h2,
+  .desktop-presentation .presentation-card h3 {
+    margin: 0;
+  }
+
+  .desktop-presentation .presentation-subtitle {
+    margin: 4px 0 0;
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .desktop-presentation .presentation-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .desktop-presentation .presentation-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .desktop-presentation .vlc-deck {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--pc-border);
+    border-radius: 8px;
+    background: var(--pc-bg);
+  }
+
+  .desktop-presentation .vlc-now-playing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .desktop-presentation .vlc-now-playing > div:first-child {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .desktop-presentation .vlc-now-playing > div:first-child span:last-child {
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .desktop-presentation .vlc-badge {
+    color: var(--pc-vote);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .desktop-presentation .vlc-transport {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .desktop-presentation :is(button, .presentation-link-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid var(--pc-border);
+    border-radius: 6px;
+    background: var(--pc-active);
+    color: var(--pc-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .desktop-presentation :is(button:hover:not(:disabled), .presentation-link-btn:hover) {
+    background: var(--pc-surface);
+  }
+
+  .desktop-presentation .presentation-primary-btn {
+    background: var(--pc-text);
+    color: var(--pc-bg);
+    font-weight: 600;
+  }
+
+  .desktop-presentation .presentation-primary-btn:hover:not(:disabled) {
+    opacity: 0.9;
+    background: var(--pc-text);
+  }
+
+  .desktop-presentation .vlc-seek-row,
+  .desktop-presentation .vlc-volume-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    color: var(--pc-muted);
+  }
+
+  .desktop-presentation .vlc-seek-row input[type='range'] {
+    flex: 1;
+    accent-color: var(--pc-vote);
+  }
+
+  .desktop-presentation .vlc-volume-slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    max-width: 280px;
+  }
+
+  .desktop-presentation .vlc-volume-slider input[type='range'] {
+    flex: 1;
+    accent-color: var(--pc-progress);
+  }
+
+  .desktop-presentation .presentation-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .desktop-presentation .presentation-filter-form input[type='search'] {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .desktop-presentation :is(input:not([type='range']):not([type='checkbox']), select) {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--pc-border);
+    border-radius: 6px;
+    background: var(--pc-bg);
+    color: var(--pc-text);
+  }
+
+  .desktop-presentation .presentation-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 380px;
+    overflow-y: auto;
+  }
+
+  .desktop-presentation .presentation-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--pc-border);
+    border-radius: 8px;
+    background: var(--pc-bg);
+  }
+
+  .desktop-presentation .presentation-list li.is-active {
+    border-color: var(--pc-vote);
+  }
+
+  .desktop-presentation .presentation-list img,
+  .desktop-presentation .presentation-cover-fallback {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 5px;
+    object-fit: cover;
+  }
+
+  .desktop-presentation .presentation-cover-fallback {
+    display: grid;
+    place-items: center;
+    background: var(--pc-active);
+    color: var(--pc-muted);
+  }
+
+  .desktop-presentation .presentation-item-meta {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .desktop-presentation .presentation-item-meta strong,
+  .desktop-presentation .presentation-item-meta span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desktop-presentation .presentation-item-meta span {
+    color: var(--pc-muted);
+    font-size: 0.85rem;
+  }
+
+  .desktop-presentation .presentation-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .desktop-presentation .presentation-tag {
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: var(--pc-active);
+    color: var(--pc-muted);
+    font-size: 0.8rem;
+  }
+
+  .desktop-presentation .presentation-tag.status-pending {
+    color: var(--pc-vote);
+  }
+
+  .desktop-presentation .presentation-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--pc-muted);
+    font-size: 0.875rem;
+  }
+
+  .desktop-presentation .presentation-audio-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  .desktop-presentation .presentation-audio-form > label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+
+  .desktop-presentation .presentation-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .desktop-presentation .presentation-mode-switch button[aria-pressed='true'] {
+    background: var(--pc-text);
+    color: var(--pc-bg);
+  }
+
+  .desktop-presentation .presentation-audio-options {
+    display: grid;
+    gap: 8px;
+  }
+
+  .desktop-presentation .presentation-scheduled-list {
+    display: grid;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--pc-border);
+  }
+
+  @media (width < 1024px) {
+    .desktop-presentation .presentation-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .desktop-statistics .statistics-heading {
     display: flex;
     align-items: center;

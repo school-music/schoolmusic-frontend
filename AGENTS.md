@@ -10,7 +10,7 @@
 Uses npm; `package-lock.json` is committed.
 - `npm run dev` — Vite dev server
 - `npm run build` — production build to `dist/` (gitignored)
-- `npm run lint` — ESLint over `.js`/`.jsx`; excludes `dist/` and the local `schoolmusic-backend (old)/` snapshot
+- `npm run lint` — ESLint over `.js`/`.jsx`; excludes `dist/`, the installed Impeccable skill, and the local `schoolmusic-backend (old)/` snapshot
 - `npm run preview` — serve the built app
 
 There is no test runner, typecheck script, or CI. Do not invent `npm test`; verify changes with `lint` + `build`.
@@ -20,7 +20,7 @@ Windows quirk: if `npm` fails with a PowerShell execution-policy error (`npm.ps1
 ## Structure / entrypoints
 - `index.html` → `src/main.jsx` (`createRoot` + `StrictMode`) → `src/App.jsx`.
 - Desktop styles live in `src/App.css` (from 768 px); mobile styles live in `src/Mobile.css` and use a separate high-contrast preference. Mobile Radio displays `topTracks` from `/api/system/status`, not the desktop playback plan.
-- `public/` and `src/assets/` are empty. Put unprocessed static files in `public/`, imported assets in `src/assets/`.
+- `public/` contains the favicon and self-hosted fonts.
 
 ## Conventions
 - ES modules (`"type": "module"`); components in `.jsx`; relative imports (no path aliases configured).

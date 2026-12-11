@@ -1,18 +1,15 @@
 import { useState } from 'react'
 import { useApiData } from '../api.js'
 import { RequestState } from '../Tracks.jsx'
-
-export function AdminNotice({ notice }) {
-  return notice && <p role={notice.error ? 'alert' : 'status'}>{notice.message}</p>
-}
+import Icon from '../Icon.jsx'
 
 export function PageButtons({ page, totalPages, onChange }) {
   if (totalPages < 2) return null
   return (
-    <p>
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)}>Poprzednia</button>
-      {' '}Strona {page} z {totalPages}{' '}
-      <button type="button" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>Następna</button>
+    <p className="pagination admin-pagination">
+      <button className="button" type="button" disabled={page <= 1} onClick={() => onChange(page - 1)}>Poprzednia</button>
+      <span>Strona {page} z {totalPages}</span>
+      <button className="button" type="button" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>Następna</button>
     </p>
   )
 }
@@ -33,24 +30,25 @@ export function CatalogPicker({ label, actionLabel, disabled, onPick }) {
 
   return (
     <>
-      <form onSubmit={submit}>
-        <label>{label}: <input name="search" type="search" required /></label>{' '}
-        <button>Szukaj w katalogu</button>
+      <form className="admin-form" role="search" onSubmit={submit}>
+        <label>{label}<input name="search" type="search" required /></label>
+        <button className="button"><Icon name="search" />Szukaj</button>
       </form>
       <RequestState result={results} />
       {results.data && (
         <>
-          {results.data.items.length === 0 && <p>Brak pasujących utworów.</p>}
-          <ul>
-            {results.data.items.map((song) => (
-              <li key={song.id}>
-                {song.title} — {song.artistName}{' '}
-                <button type="button" disabled={disabled || results.refreshing} onClick={() => onPick(song.id)}>
-                  {actionLabel}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {results.data.items.length ? (
+            <ul className="admin-list" role="list">
+              {results.data.items.map((song) => (
+                <li key={song.id}>
+                  <div><strong>{song.title}</strong><small>{song.artistName}</small></div>
+                  <button className="button" type="button" disabled={disabled || results.refreshing} onClick={() => onPick(song.id)}>
+                    <Icon name="plus" />{actionLabel}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="muted">Brak pasujących utworów.</p>}
           <PageButtons page={search.page} totalPages={results.data.totalPages} onChange={(page) => setSearch({ ...search, page })} />
         </>
       )}

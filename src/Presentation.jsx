@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { request, useApiData } from './api.js'
-import { RequestState } from './Tracks.jsx'
+import { RequestState, TrackCover } from './Tracks.jsx'
+import { ActionNotice, PageHeading, SectionHeading } from './Layout.jsx'
 import Icon from './Icon.jsx'
+import './Presentation.css'
+
+const rangeKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
 
 function formatDuration(ms) {
   const totalSeconds = Math.floor(Math.max(0, Number(ms) || 0) / 1000)
@@ -232,7 +236,7 @@ export default function Presentation({ session, isMobile = false }) {
         method: 'POST',
         body: {
           pathOrUrl: item.previewUrl,
-          title: `${item.title} (Spotify preview)`,
+          title: `${item.title} (podgląd Spotify)`,
           artist: item.artistName,
           interruptCurrentPlayback: true,
           resumeBreakAfterPlayback: false,
@@ -293,74 +297,65 @@ export default function Presentation({ session, isMobile = false }) {
   const isLocalActive = Boolean(player && player.source !== 'None')
 
   return (
-    <section className={isMobile ? 'mobile-preferences mobile-presentation' : 'desktop-presentation'}>
-      <header className="presentation-heading mobile-page-heading">
-        {isMobile && (
-          <a href="#opcje" className="mobile-icon-button" aria-label="Wróć do opcji"><Icon name="back" /></a>
-        )}
-        <h1>Prezentacja</h1>
-      </header>
+    <section className="presentation-page">
+      <PageHeading title="Prezentacja" description="Odtwarzaj utwory i zaplanuj muzykę na szkolne wydarzenia." back={isMobile ? '#opcje' : undefined} />
 
       {!canControl && (
         <p className="action-notice" role="status">
           Sterowanie odtwarzaczem LibVLC, import ze Spotify oraz wgrywanie plików muzycznych wymaga konta moderatora lub administratora.
         </p>
       )}
-      {notice && <p className="action-notice" role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
+      <ActionNotice notice={notice} />
 
-      <div className="presentation-grid">
-        {/* 1. Player LibVLC z tabeli songs */}
-        <section className="presentation-card presentation-player-card" aria-labelledby="pres-player-heading">
-          <div className="presentation-card-header">
-            <div>
-              <h2 id="pres-player-heading">Odtwarzacz LibVLC (tabela songs)</h2>
-              <p className="presentation-subtitle">Bezpośrednie odtwarzanie utworów z bazy danych przez silnik LibVLC.</p>
-            </div>
+      <div className="card-grid">
+        <section className="vlc-deck" aria-labelledby="pres-player-heading">
+          <SectionHeading id="pres-player-heading" title="Odtwarzacz LibVLC" description="Odtwarzanie utworów z katalogu radiowęzła" icon="play">
             <label className="presentation-toggle">
               <input type="checkbox" checked={autoNext} onChange={(e) => setAutoNext(e.target.checked)} />
-              <span>Auto-następny</span>
+              <span>Odtwarzaj kolejny automatycznie</span>
             </label>
-          </div>
+          </SectionHeading>
 
           <RequestState result={playerResult} />
 
-          <div className="vlc-deck">
+          <div className="vlc-controls">
             <div className="vlc-now-playing">
-              <div>
-                <span className="vlc-badge">
+              <div className="vlc-track">
+                <span className="status-tag" data-positive={player?.isPlaying}>
+                  <span className="status-dot" />
                   {player?.isPlaying ? 'Odtwarzanie' : player?.isPaused ? 'Pauza' : 'Bezczynny'}
                   {player?.source && player.source !== 'None' ? ` · LibVLC (${player.source})` : ''}
                 </span>
                 <strong>{player?.title || 'Brak aktywnego utworu'}</strong>
-                <span>{player?.artist || 'Wybierz utwór z tabeli songs poniżej'}</span>
+                <span>{player?.artist || 'Wybierz utwór z katalogu poniżej'}</span>
               </div>
               <div className="vlc-transport">
-                <button type="button" disabled={busy || !canControl || !playableSongs.length} onClick={() => stepTrack(-1)}>
-                  Poprzedni
+                <button className="icon-button" type="button" aria-label="Poprzedni utwór" title="Poprzedni utwór" disabled={busy || !canControl || !playableSongs.length} onClick={() => stepTrack(-1)}>
+                  <Icon name="skipBack" />
                 </button>
                 {player?.isPlaying ? (
-                  <button type="button" disabled={busy || !canControl} onClick={() => runAction(async () => {
+                  <button className="button button-primary" type="button" disabled={busy || !canControl} onClick={() => runAction(async () => {
                     await request('/player/pause', { token, method: 'POST' })
                     setPlayerRevision((prev) => prev + 1)
                   })}>
-                    Pauza
+                    <Icon name="pause" />Pauza
                   </button>
                 ) : player?.isPaused ? (
-                  <button type="button" disabled={busy || !canControl} onClick={() => runAction(async () => {
+                  <button className="button button-primary" type="button" disabled={busy || !canControl} onClick={() => runAction(async () => {
                     await request('/player/resume', { token, method: 'POST' })
                     setPlayerRevision((prev) => prev + 1)
                   })}>
-                    Wznów
+                    <Icon name="play" />Wznów
                   </button>
                 ) : (
-                  <button type="button" disabled={busy || !canControl || !playableSongs.length} onClick={() => playSongById(playableSongs[0])}>
-                    Odtwórz
+                  <button className="button button-primary" type="button" disabled={busy || !canControl || !playableSongs.length} onClick={() => playSongById(playableSongs[0])}>
+                    <Icon name="play" />Odtwórz
                   </button>
                 )}
-                <button type="button" disabled={busy || !canControl || !playableSongs.length} onClick={() => stepTrack(1)}>
-                  Następny
+                <button className="icon-button" type="button" aria-label="Następny utwór" title="Następny utwór" disabled={busy || !canControl || !playableSongs.length} onClick={() => stepTrack(1)}>
+                  <Icon name="skipNext" />
                 </button>
-                <button type="button" disabled={busy || !canControl || !isLocalActive} onClick={() => {
+                <button className="icon-button" type="button" aria-label="Zatrzymaj" title="Zatrzymaj" disabled={busy || !canControl || !isLocalActive} onClick={() => {
                   manualStopRef.current = true
                   setActiveSongId(null)
                   runAction(async () => {
@@ -369,7 +364,7 @@ export default function Presentation({ session, isMobile = false }) {
                     return 'Zatrzymano odtwarzanie.'
                   })
                 }}>
-                  Stop
+                  <Icon name="stop" />
                 </button>
               </div>
             </div>
@@ -387,9 +382,7 @@ export default function Presentation({ session, isMobile = false }) {
                 onMouseUp={(e) => commitSeek(Number(e.currentTarget.value))}
                 onTouchEnd={(e) => commitSeek(Number(e.currentTarget.value))}
                 onKeyUp={(e) => {
-                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
-                    commitSeek(Number(e.currentTarget.value))
-                  }
+                  if (rangeKeys.has(e.key)) commitSeek(Number(e.currentTarget.value))
                 }}
               />
               <span>{formatDuration(totalMs)}</span>
@@ -397,6 +390,7 @@ export default function Presentation({ session, isMobile = false }) {
 
             <div className="vlc-volume-row">
               <button
+                className="button"
                 type="button"
                 disabled={busy || !canControl}
                 onClick={() => runAction(async () => {
@@ -417,16 +411,23 @@ export default function Presentation({ session, isMobile = false }) {
                   onChange={(e) => setVolumePreview(Number(e.target.value))}
                   onMouseUp={(e) => commitVolume(Number(e.currentTarget.value))}
                   onTouchEnd={(e) => commitVolume(Number(e.currentTarget.value))}
+                  onKeyUp={(e) => {
+                    if (rangeKeys.has(e.key)) commitVolume(Number(e.currentTarget.value))
+                  }}
                 />
               </label>
             </div>
           </div>
+        </section>
 
+        <section className="presentation-catalog" aria-labelledby="pres-catalog-heading">
+          <SectionHeading id="pres-catalog-heading" title="Katalog radiowęzła" icon="music" />
           <form className="presentation-filter-form" onSubmit={handleTracksSearchSubmit}>
             <input
               name="songsSearch"
               type="search"
-              placeholder="Szukaj w tabeli songs…"
+              aria-label="Tytuł lub wykonawca w katalogu"
+              placeholder="Tytuł lub wykonawca"
               defaultValue={songsQuery}
               onChange={(e) => {
                 if (!e.target.value.trim() && songsQuery) {
@@ -448,23 +449,21 @@ export default function Presentation({ session, isMobile = false }) {
                 <option key={genre} value={genre}>{genre}</option>
               ))}
             </select>
-            <button type="submit">Szukaj</button>
+            <button className="button" type="submit"><Icon name="search" />Szukaj</button>
           </form>
 
           <RequestState result={tracksResult} />
           {tracksResult.data && (
             <>
               {songItems.length === 0 ? (
-                <p className="presentation-subtitle">Brak utworów spełniających kryteria w tabeli songs.</p>
+                <p className="presentation-subtitle">Brak utworów spełniających kryteria.</p>
               ) : (
                 <ul className="presentation-list">
                   {songItems.map((song) => {
                     const isSelected = activeSongId === song.id && isLocalActive
                     return (
                       <li key={song.id} className={isSelected ? 'is-active' : undefined}>
-                        {song.cover
-                          ? <img src={song.cover} width="44" height="44" alt="" loading="lazy" />
-                          : <div className="presentation-cover-fallback"><Icon name="note" /></div>}
+                        <TrackCover key={song.cover} src={song.cover} />
                         <div className="presentation-item-meta">
                           <strong>{song.title}</strong>
                           <span>
@@ -477,13 +476,14 @@ export default function Presentation({ session, isMobile = false }) {
                           {song.songUrl ? (
                             <button
                               type="button"
+                              className="button"
                               disabled={busy || !canControl}
                               onClick={() => playSongById(song)}
                             >
                               {isSelected && player?.isPlaying ? 'Gra teraz' : 'Odtwórz'}
                             </button>
                           ) : (
-                            <span className="presentation-tag">Brak audio</span>
+                            <span className="status-tag">Brak audio</span>
                           )}
                         </div>
                       </li>
@@ -492,30 +492,29 @@ export default function Presentation({ session, isMobile = false }) {
                 </ul>
               )}
               {tracksResult.data.totalPages > 1 && (
-                <div className="presentation-pagination">
-                  <button type="button" disabled={songsPage <= 1} onClick={() => setSongsPage((p) => p - 1)}>Poprzednia</button>
+                <div className="pagination">
+                  <button className="button" type="button" disabled={songsPage <= 1} onClick={() => setSongsPage((p) => p - 1)}>Poprzednia</button>
                   <span>Strona {songsPage} z {tracksResult.data.totalPages} ({tracksResult.data.total} utworów)</span>
-                  <button type="button" disabled={songsPage >= tracksResult.data.totalPages} onClick={() => setSongsPage((p) => p + 1)}>Następna</button>
+                  <button className="button" type="button" disabled={songsPage >= tracksResult.data.totalPages} onClick={() => setSongsPage((p) => p + 1)}>Następna</button>
                 </div>
               )}
             </>
           )}
         </section>
 
-        {/* 2. Wyszukiwanie w Spotify */}
-        <section className="presentation-card" aria-labelledby="pres-spotify-heading">
-          <h2 id="pres-spotify-heading">Wyszukiwanie w Spotify</h2>
-          <p className="presentation-subtitle">Przeszukuj katalog Spotify, odtwarzaj podgląd (jeśli dostępny) lub zapisz utwór do tabeli songs.</p>
+        <section className="presentation-catalog" aria-labelledby="pres-spotify-heading">
+          <SectionHeading id="pres-spotify-heading" title="Katalog Spotify" description="Wyszukuj utwory, odtwarzaj podglądy i dodawaj pozycje do katalogu radia." icon="spotify" />
 
           <form className="presentation-filter-form" onSubmit={handleSpotifySearch}>
             <input
               type="search"
-              placeholder="Wpisz tytuł lub wykonawcę na Spotify…"
+              aria-label="Tytuł lub wykonawca w Spotify"
+              placeholder="Tytuł lub wykonawca"
               value={spotifyTerm}
               onChange={(e) => setSpotifyTerm(e.target.value)}
               required
             />
-            <button type="submit" disabled={spotifyLoading}>
+            <button className="button" type="submit" disabled={spotifyLoading}>
               {spotifyLoading ? 'Szukanie…' : 'Szukaj w Spotify'}
             </button>
           </form>
@@ -529,41 +528,40 @@ export default function Presentation({ session, isMobile = false }) {
               <ul className="presentation-list">
                 {spotifyResults.map((item) => (
                   <li key={item.spotifyId}>
-                    {item.cover
-                      ? <img src={item.cover} width="44" height="44" alt="" loading="lazy" />
-                      : <div className="presentation-cover-fallback"><Icon name="spotify" /></div>}
+                    <TrackCover key={item.cover} src={item.cover} fallbackIcon="spotify" />
                     <div className="presentation-item-meta">
                       <strong>{item.title}</strong>
                       <span>{item.artistName} · {formatDuration(item.durationMs)}</span>
                     </div>
                     <div className="presentation-item-actions">
                       <a
-                        className="presentation-link-btn"
+                        className="button"
                         href={`https://open.spotify.com/track/${item.spotifyId}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Spotify
+                        <Icon name="spotify" />Spotify
                       </a>
                       {item.previewUrl && (
-                        <button type="button" disabled={busy || !canControl} onClick={() => playSpotifyPreview(item)}>
+                        <button className="button" type="button" disabled={busy || !canControl} onClick={() => playSpotifyPreview(item)}>
                           Podgląd
                         </button>
                       )}
                       {item.inDatabase && item.hasPlayableUrl && item.databaseSongId ? (
                         <button
                           type="button"
+                          className="button"
                           disabled={busy || !canControl}
                           onClick={() => playSongById({ id: item.databaseSongId, title: item.title, artistName: item.artistName })}
                         >
                           Odtwórz
                         </button>
                       ) : !item.inDatabase ? (
-                        <button type="button" disabled={busy || !canControl} onClick={() => importSpotifyTrack(item)}>
+                        <button className="button" type="button" disabled={busy || !canControl} onClick={() => importSpotifyTrack(item)}>
                           Dodaj do bazy
                         </button>
                       ) : (
-                        <span className="presentation-tag">W bazie</span>
+                        <span className="status-tag">W katalogu</span>
                       )}
                     </div>
                   </li>
@@ -573,18 +571,16 @@ export default function Presentation({ session, isMobile = false }) {
           )}
         </section>
 
-        {/* 3. Wgrywanie i harmonogram plików muzycznych MP3 */}
-        <section className="presentation-card" aria-labelledby="pres-audio-heading">
-          <h2 id="pres-audio-heading">Pliki muzyczne MP3 (teraz lub na godzinę)</h2>
-          <p className="presentation-subtitle">Wgraj plik muzyczny (.mp3) i uruchom od razu przez LibVLC albo zaplanuj automatyczne odtwarzanie o wybranej porze.</p>
+        <section className="panel presentation-audio-card" aria-labelledby="pres-audio-heading">
+          <SectionHeading id="pres-audio-heading" title="Pliki MP3" description="Wgraj plik do odtworzenia teraz lub o wybranej godzinie." icon="file" />
 
           <form className="presentation-audio-form" onSubmit={handleAudioSubmit}>
-            <div className="presentation-mode-switch" role="group" aria-label="Tryb uruchomienia pliku muzycznego">
+            <div className="segmented" role="group" aria-label="Tryb uruchomienia pliku muzycznego">
               <button type="button" aria-pressed={audioMode === 'now'} onClick={() => setAudioMode('now')}>
-                Wgraj i uruchom teraz
+                Odtwórz teraz
               </button>
               <button type="button" aria-pressed={audioMode === 'schedule'} onClick={() => setAudioMode('schedule')}>
-                Zaplanuj datę i godzinę
+                Zaplanuj
               </button>
             </div>
 
@@ -638,7 +634,7 @@ export default function Presentation({ session, isMobile = false }) {
               </label>
             )}
 
-            <button type="submit" className="presentation-primary-btn" disabled={!canControl || busy}>
+            <button type="submit" className="button button-primary" disabled={!canControl || busy}>
               {audioMode === 'now' ? 'Wgraj i uruchom teraz' : 'Wgraj i zaplanuj'}
             </button>
           </form>
@@ -654,14 +650,15 @@ export default function Presentation({ session, isMobile = false }) {
                   <ul className="presentation-list">
                     {scheduledAudioResult.data.map((item) => (
                       <li key={item.id}>
-                        <div className="presentation-cover-fallback"><Icon name="music" /></div>
+                        <TrackCover fallbackIcon="music" />
                         <div className="presentation-item-meta">
                           <strong>{item.title || item.fileName}</strong>
                           <span>{formatScheduledTime(item.startsAt)} · {item.fileName}</span>
                         </div>
                         <div className="presentation-item-actions">
-                          <span className={`presentation-tag status-${item.eventStatus}`}>{eventStatusLabel(item.eventStatus)}</span>
+                          <span className="status-tag" data-positive={item.eventStatus === 'playing'}>{eventStatusLabel(item.eventStatus)}</span>
                           <button
+                            className="button"
                             type="button"
                             disabled={busy}
                             onClick={() => runAction(async () => {
@@ -676,6 +673,7 @@ export default function Presentation({ session, isMobile = false }) {
                             Uruchom teraz
                           </button>
                           <button
+                            className="button"
                             type="button"
                             disabled={busy}
                             onClick={() => runAction(async () => {

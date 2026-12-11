@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useApiData } from '../api.js'
 import { RequestState } from '../Tracks.jsx'
-import { AdminNotice } from './AdminFields.jsx'
+import { ActionNotice, SectionHeading } from '../Layout.jsx'
 import useAdminAction from './useAdminAction.js'
 
 function WeeklySchedule({ token }) {
@@ -18,24 +18,24 @@ function WeeklySchedule({ token }) {
   }
 
   return (
-    <section>
+    <section className="admin-stack">
       <h3>Harmonogram tygodniowy</h3>
-      <AdminNotice notice={notice} />
+      <ActionNotice notice={notice} />
       <RequestState result={days} />
       {day && (
         <>
-          <label>
-            Dzień tygodnia:{' '}
+          <label className="admin-field">
+            Dzień tygodnia
             <select value={weekday} onChange={(event) => setWeekday(Number(event.target.value))}>
               {days.data.map((item) => <option key={item.weekday} value={item.weekday}>{item.dayName}</option>)}
             </select>
           </label>
-          <p>
-            Domyślnie dla tego dnia: {day.musicEnabled ? 'muzyka włączona' : 'muzyka wyłączona'}.{' '}
-            <button type="button" disabled={disabled} onClick={() => toggleMusic(dayPath, day.musicEnabled)}>
+          <div className="admin-actions">
+            <span className="status-tag" data-positive={day.musicEnabled}>{day.musicEnabled ? 'Muzyka włączona' : 'Muzyka wyłączona'}</span>
+            <button className="button" type="button" disabled={disabled} onClick={() => toggleMusic(dayPath, day.musicEnabled)}>
               {day.musicEnabled ? 'Wyłącz dla dnia' : 'Włącz dla dnia'}
             </button>
-          </p>
+          </div>
         </>
       )}
       <RequestState result={dayBreaks} />
@@ -43,13 +43,13 @@ function WeeklySchedule({ token }) {
         <>
           <p>Ustawienie konkretnej przerwy ma pierwszeństwo przed ustawieniem całego dnia.</p>
           {dayBreaks.data.breaks.length ? (
-            <ul>
+            <ul className="admin-list" role="list">
               {dayBreaks.data.breaks.map((item) => (
                 <li key={item.breakNumber}>
-                  Przerwa {item.breakNumber} ({item.startsTime.slice(0, 5)}–{item.endsTime.slice(0, 5)}) ·{' '}
-                  {item.musicEnabled ? 'muzyka włączona' : 'muzyka wyłączona'}
-                  {item.isOverridden && ' (ustawienie indywidualne)'}{' '}
+                  <div><strong>Przerwa {item.breakNumber} · {item.startsTime.slice(0, 5)}–{item.endsTime.slice(0, 5)}</strong>
+                    <small>{item.musicEnabled ? 'Muzyka włączona' : 'Muzyka wyłączona'}{item.isOverridden && ' (ustawienie indywidualne)'}</small></div>
                   <button
+                    className="button"
                     type="button"
                     disabled={disabled}
                     onClick={() => toggleMusic(`${dayPath}/breaks/${item.breakNumber}`, item.musicEnabled)}
@@ -101,30 +101,32 @@ function BreakTemplates({ token }) {
   }
 
   return (
-    <section>
+    <section className="admin-stack">
       <h3>Szablony przerw</h3>
       <p>Godziny są podawane w czasie lokalnym szkoły. Edycja szablonu nie zmienia przerw zapisanych już w bazie.</p>
-      <AdminNotice notice={notice} />
+      <ActionNotice notice={notice} />
       <RequestState result={templates} />
       {templates.data && (
         <>
-          <form key={editing?.id ?? 'new'} onSubmit={submit}>
+          <form className="admin-form" key={editing?.id ?? 'new'} onSubmit={submit}>
             <fieldset disabled={disabled}>
               <legend>{editing ? `Edytuj przerwę nr ${editing.breakNumber}` : 'Nowy szablon'}</legend>
-              <label>Numer przerwy: <input name="breakNumber" type="number" min="1" max="127" required defaultValue={editing?.breakNumber} /></label>{' '}
-              <label>Od: <input name="startsTime" type="time" step="1" required defaultValue={editing?.startsTime} /></label>{' '}
-              <label>Do: <input name="endsTime" type="time" step="1" required defaultValue={editing?.endsTime} /></label>{' '}
-              <button>{editing ? 'Zapisz szablon' : 'Dodaj szablon'}</button>{' '}
-              {editing && <button type="button" onClick={() => setEditingId(null)}>Anuluj edycję</button>}
+              <label>Numer przerwy<input name="breakNumber" type="number" min="1" max="127" required defaultValue={editing?.breakNumber} /></label>
+              <label>Od<input name="startsTime" type="time" step="1" required defaultValue={editing?.startsTime} /></label>
+              <label>Do<input name="endsTime" type="time" step="1" required defaultValue={editing?.endsTime} /></label>
+              <button className="button button-primary">{editing ? 'Zapisz szablon' : 'Dodaj szablon'}</button>
+              {editing && <button className="button" type="button" onClick={() => setEditingId(null)}>Anuluj edycję</button>}
             </fieldset>
           </form>
           {templates.data.length ? (
-            <ul>
+            <ul className="admin-list" role="list">
               {templates.data.map((item) => (
                 <li key={item.id}>
-                  Przerwa {item.breakNumber}: {item.startsTime}–{item.endsTime}{' '}
-                  <button type="button" disabled={disabled} onClick={() => setEditingId(item.id)}>Edytuj</button>{' '}
-                  <button type="button" disabled={disabled} onClick={() => remove(item)}>Usuń szablon</button>
+                  <div><strong>Przerwa {item.breakNumber}</strong><small>{item.startsTime}–{item.endsTime}</small></div>
+                  <div className="admin-actions">
+                    <button className="button" type="button" disabled={disabled} onClick={() => setEditingId(item.id)}>Edytuj</button>
+                    <button className="button" type="button" disabled={disabled} onClick={() => remove(item)}>Usuń szablon</button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -181,72 +183,73 @@ function ScheduleExceptions({ token }) {
   }
 
   return (
-    <section>
+    <section className="admin-stack">
       <h3>Wyjątki w harmonogramie</h3>
-      <AdminNotice notice={notice} />
-      <form onSubmit={addDay}>
+      <ActionNotice notice={notice} />
+      <form className="admin-form" onSubmit={addDay}>
         <fieldset disabled={disabled || !days.data}>
           <legend>Dodaj dzień lub zakres dni</legend>
-          <label>Data od: <input name="startDate" type="date" required /></label>{' '}
-          <label>Data do (opcjonalnie): <input name="endDate" type="date" /></label>{' '}
+          <label>Data od<input name="startDate" type="date" required /></label>
+          <label>Data do (opcjonalnie)<input name="endDate" type="date" /></label>
           <label>
-            Rodzaj:{' '}
+            Rodzaj
             <select name="dayType">
               <option value="no_music">Bez muzyki</option>
               <option value="day_off">Dzień wolny</option>
             </select>
-          </label>{' '}
-          <label>Opis: <input name="description" /></label>{' '}
-          <button>Dodaj wyjątek dla dni</button>
+          </label>
+          <label>Opis<input name="description" /></label>
+          <button className="button button-primary">Dodaj wyjątek dla dni</button>
         </fieldset>
       </form>
       <RequestState result={days} />
-      {days.data && (
-        <ul>
+      {days.data?.exceptions.length > 0 && (
+        <ul className="admin-list" role="list">
           {days.data.exceptions.map((item) => {
             const dates = item.startDate === item.endDate ? item.startDate : `${item.startDate} – ${item.endDate}`
             return (
               <li key={item.id}>
-                {dates} · {item.dayType === 'day_off' ? 'Dzień wolny' : 'Bez muzyki'}
-                {item.description && ` · ${item.description}`}{' '}
-                <button type="button" disabled={disabled} onClick={() => remove(daysPath, item.id, dates)}>Usuń wyjątek dnia</button>
+                <div><strong>{dates}</strong><small>{item.dayType === 'day_off' ? 'Dzień wolny' : 'Bez muzyki'}
+                  {item.description && ` · ${item.description}`}</small></div>
+                <button className="button" type="button" disabled={disabled} onClick={() => remove(daysPath, item.id, dates)}>Usuń wyjątek dnia</button>
               </li>
             )
           })}
         </ul>
       )}
 
-      <form onSubmit={addBreak}>
+      <form className="admin-form" onSubmit={addBreak}>
         <fieldset disabled={disabled || !breaks.data || !templates.data?.length}>
           <legend>Dodaj wyjątek dla przerwy</legend>
-          <label>Data przerwy: <input name="breakDate" type="date" required /></label>{' '}
+          <label>Data przerwy<input name="breakDate" type="date" required /></label>
           <label>
-            Przerwa:{' '}
+            Przerwa
             <select name="breakNumber" required>
               {(templates.data ?? []).map((item) => <option key={item.id} value={item.breakNumber}>Przerwa {item.breakNumber}</option>)}
             </select>
-          </label>{' '}
+          </label>
           <label>
-            Muzyka:{' '}
+            Muzyka
             <select name="musicEnabled">
               <option value="false">Wyłącz</option>
               <option value="true">Włącz</option>
             </select>
-          </label>{' '}
-          <label>Opis: <input name="description" /></label>{' '}
-          <button>Dodaj wyjątek dla przerwy</button>
+          </label>
+          <label>Opis<input name="description" /></label>
+          <button className="button button-primary">Dodaj wyjątek dla przerwy</button>
         </fieldset>
       </form>
       <RequestState result={templates} />
       {templates.data?.length === 0 && <p>Najpierw dodaj szablon przerwy.</p>}
       <RequestState result={breaks} />
-      {breaks.data && (
-        <ul>
+      {breaks.data?.exceptionBreaks.length > 0 && (
+        <ul className="admin-list" role="list">
           {breaks.data.exceptionBreaks.map((item) => (
             <li key={item.id}>
-              {item.breakDate} · Przerwa {item.breakNumber} · {item.musicEnabled ? 'Muzyka włączona' : 'Muzyka wyłączona'}
-              {item.description && ` · ${item.description}`}{' '}
+              <div><strong>{item.breakDate} · Przerwa {item.breakNumber}</strong>
+                <small>{item.musicEnabled ? 'Muzyka włączona' : 'Muzyka wyłączona'}{item.description && ` · ${item.description}`}</small></div>
               <button
+                className="button"
                 type="button"
                 disabled={disabled}
                 onClick={() => remove(breaksPath, item.id, `${item.breakDate}, przerwa ${item.breakNumber}`)}
@@ -264,19 +267,22 @@ function ScheduleExceptions({ token }) {
 export default function AdminSchedule({ token }) {
   const [section, setSection] = useState('weekly')
   return (
-    <section>
-      <h2>Harmonogram</h2>
-      <label>
-        Edytuj:{' '}
-        <select value={section} onChange={(event) => setSection(event.target.value)}>
-          <option value="weekly">Reguły tygodniowe</option>
-          <option value="templates">Szablony przerw</option>
-          <option value="exceptions">Wyjątki</option>
-        </select>
-      </label>
-      {section === 'weekly' && <WeeklySchedule token={token} />}
-      {section === 'templates' && <BreakTemplates token={token} />}
-      {section === 'exceptions' && <ScheduleExceptions token={token} />}
+    <section className="admin-section">
+      <SectionHeading title="Harmonogram" icon="calendar">
+        <label className="admin-field">
+          <span className="ui-label">Edytuj harmonogram</span>
+          <select value={section} onChange={(event) => setSection(event.target.value)}>
+            <option value="weekly">Reguły tygodniowe</option>
+            <option value="templates">Szablony przerw</option>
+            <option value="exceptions">Wyjątki</option>
+          </select>
+        </label>
+      </SectionHeading>
+      <div className="admin-body">
+        {section === 'weekly' && <WeeklySchedule token={token} />}
+        {section === 'templates' && <BreakTemplates token={token} />}
+        {section === 'exceptions' && <ScheduleExceptions token={token} />}
+      </div>
     </section>
   )
 }

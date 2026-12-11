@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { request, useApiData } from './api.js'
 import { BreakPicker, Favorites, Home, Projector, VotingList } from './RadioViews.jsx'
 import { SearchDialog, TrackSearch } from './Search.jsx'
@@ -6,7 +7,10 @@ import { Account, Options, Registration, Settings, ThemePicker } from './Prefere
 import Statistics from './Statistics.jsx'
 import Presentation from './Presentation.jsx'
 import AdminPanel from './admin/AdminPanel.jsx'
+import { ActionNotice, Brand, PageHeading, SectionHeading } from './Layout.jsx'
+import { RequestState } from './Tracks.jsx'
 import Icon from './Icon.jsx'
+import useButtonPress from './useButtonPress.js'
 import useSessionRefresh from './useSessionRefresh.js'
 import './App.css'
 import './Mobile.css'
@@ -17,26 +21,30 @@ const adminPage = 'administracja'
 const desktopMenu = [
   ['glowna', 'Główna', 'music'],
   ['szukaj', 'Szukaj', 'search'],
+  ['glosowanie', 'Głosowanie', 'poll'],
+  ['ulubione', 'Ulubione', 'heart'],
   ['ustawienia', 'Ustawienia', 'settings'],
   ['statystyki', 'Statystyki', 'chart'],
   ['projektor', 'Projektor', 'cast'],
   ['prezentacja', 'Prezentacja', 'presentation'],
 ]
 const mobileMenu = [
-  ['glowna', 'Radio', 'playlist'],
+  ['glowna', 'Radio', 'radio'],
   ['glosowanie', 'Głosuj', 'poll'],
   ['ulubione', 'Ulubione', 'heart'],
-  ['opcje', 'Opcje', 'account'],
+  ['opcje', 'Opcje', 'settings'],
 ]
-const pages = [
-  ...desktopMenu.map(([id]) => id),
-  ...mobileMenu.map(([id]) => id),
-  'konto', 'styl', 'informacje', 'historia', adminPage,
-]
+const adminLink = [adminPage, 'Panel administratora', 'shield']
+const pageLabels = new Map([
+  ...desktopMenu,
+  ...mobileMenu.filter(([id]) => id === 'opcje'),
+  ['konto', 'Konto'], ['styl', 'Styl'], ['informacje', 'Informacje'], ['historia', 'Historia odtworzeń'], adminLink,
+])
+const optionPages = ['konto', 'styl', 'informacje', 'ustawienia', 'statystyki', 'historia', 'prezentacja', adminPage]
 
 function currentPage() {
   const page = window.location.hash.slice(1)
-  return pages.includes(page) ? page : 'glowna'
+  return pageLabels.has(page) ? page : 'glowna'
 }
 
 function initialTheme() {
@@ -46,8 +54,7 @@ function initialTheme() {
   } catch {
     // The preference still works for this visit if storage is unavailable.
   }
-  if (!window.matchMedia(mobileQuery).matches) return 'dark'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light'
 }
 
 function useMobileLayout() {
@@ -63,82 +70,119 @@ function useMobileLayout() {
   return isMobile
 }
 
-function Navigation({ page, isMobile, canOpenAdminPanel, onOpenSearch }) {
-  const items = isMobile ? mobileMenu : desktopMenu
-  const optionPages = ['konto', 'styl', 'informacje', 'ustawienia', 'statystyki', 'historia', 'prezentacja', adminPage]
-  let activePage = page
-  if (isMobile && optionPages.includes(page)) activePage = 'opcje'
-  if (isMobile && page === 'szukaj') activePage = 'glosowanie'
-  if (!isMobile && (page === 'konto' || page === 'styl')) activePage = 'ustawienia'
-  if (!isMobile && page === 'historia') activePage = 'statystyki'
+function AuthPoster() {
+  return (
+    <header className="auth-poster">
+      <Brand />
+      <div className="auth-poster-copy">
+        <p className="eyebrow auth-poster-label">Radiowęzeł szkolny</p>
+        <p className="auth-poster-title">Przerwa<br />na muzykę<span>.</span></p>
+        <p className="auth-poster-description">Zgłaszaj utwory i głosuj na muzykę, która zabrzmi na szkolnej przerwie.</p>
+      </div>
+    </header>
+  )
+}
+
+function NavItems({ items, activePage, onOpenSearch }) {
+  return (
+    <ul className="nav-items">
+      {items.map(([id, label, icon]) => (
+        <li key={id}>
+          {id === 'szukaj'
+            ? <button type="button" aria-haspopup="dialog" aria-expanded={activePage === id} onClick={onOpenSearch}>
+                <Icon name={icon} /><span>{label}</span>
+              </button>
+            : <a href={`#${id}`} aria-current={activePage === id ? 'page' : undefined}>
+                <Icon name={icon} /><span>{label}</span>
+              </a>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function DesktopSidebar({ page, canOpenAdminPanel, onOpenSearch }) {
+  const items = canOpenAdminPanel ? [...desktopMenu, adminLink] : desktopMenu
+  const activePage = { konto: 'ustawienia', styl: 'ustawienia', opcje: 'ustawienia', historia: 'statystyki', informacje: 'glowna' }[page] ?? page
+  const sidebar = useRef(null)
+  const previousItem = useRef(null)
+
+  useLayoutEffect(() => {
+    const selected = sidebar.current.querySelector('[aria-current="page"], [aria-expanded="true"]')
+    const previous = previousItem.current
+    previousItem.current = selected
+    // Jump to the new row immediately; animate only the last tenth of the distance.
+    const distance = previous && selected ? previous.offsetTop - selected.offsetTop : 0
+    sidebar.current.style.setProperty('--sidebar-hop', `${distance * 0.1}px`)
+  }, [activePage, canOpenAdminPanel])
 
   return (
-    <nav className={isMobile ? 'mobile-tabs' : 'desktop-sidebar'} aria-label="Menu główne">
-      <ul>
-        {items.map(([id, label, icon]) => (
-          <li key={id}>
-            {id === 'szukaj'
-              ? (
-                <button type="button" aria-haspopup="dialog" aria-expanded={page === id} onClick={onOpenSearch}>
-                  <Icon name={icon} />{label}
-                </button>
-              )
-              : (
-                <a href={`#${id}`} aria-current={activePage === id ? 'page' : undefined}>
-                  {icon && <Icon name={icon} />}{isMobile ? <span className="ui-label">{label}</span> : label}
-                </a>
-              )}
-          </li>
-        ))}
-        {!isMobile && canOpenAdminPanel && (
-          <li>
-            <a href={`#${adminPage}`} aria-current={page === adminPage ? 'page' : undefined}>
-              <Icon name="shield" />Panel administratora
-            </a>
-          </li>
-        )}
-      </ul>
+    <nav ref={sidebar} className="desktop-sidebar" aria-label="Menu główne">
+      <NavItems items={items} activePage={activePage} onOpenSearch={onOpenSearch} />
     </nav>
   )
 }
 
-function ActionNotice({ notice }) {
-  if (!notice) return null
-  return <p className="action-notice" role={notice.error ? 'alert' : 'status'}>{notice.message}</p>
+function MobileTabs({ page }) {
+  const activePage = optionPages.includes(page) ? 'opcje' : page === 'szukaj' ? 'glosowanie' : page
+  return (
+    <nav className="mobile-tabs" aria-label="Menu główne">
+      <NavItems items={mobileMenu} activePage={activePage} />
+    </nav>
+  )
 }
 
-function MobilePreferences({ title, children }) {
+function Topbar({ page, isMobile, username, onOpenSearch }) {
   return (
-    <section className="mobile-preferences">
-      <header className="mobile-page-heading">
-        <a href="#opcje" className="mobile-icon-button" aria-label="Wróć do opcji"><Icon name="back" /></a>
-        <h1>{title}</h1>
-      </header>
+    <header className="app-topbar">
+      <div className="app-context">
+        <a href="#glowna" className="brand-link"><Brand /></a>
+        {!isMobile && <><Icon name="next" /><span>{pageLabels.get(page)}</span></>}
+      </div>
+      {isMobile
+        ? <a className="icon-button" href="#szukaj" aria-label="Szukaj utworu"><Icon name="search" /></a>
+        : <div className="topbar-actions">
+            <button className="topbar-search" type="button" aria-haspopup="dialog" aria-expanded={page === 'szukaj'} onClick={onOpenSearch}>
+              <Icon name="search" />Szukaj utworu
+            </button>
+            <a className="topbar-account" href="#konto" aria-label={`Twoje konto: ${username}`}>
+              <span className="account-avatar"><Icon name="account" /></span><span>{username}</span>
+            </a>
+          </div>}
+    </header>
+  )
+}
+
+function PreferencePage({ title, children }) {
+  return (
+    <section className="settings-page">
+      <PageHeading title={title} back="#opcje" />
       {children}
     </section>
   )
 }
 
-function RadioInformation() {
+function RadioInformation({ isMobile }) {
   const schedule = useApiData('/breaks')
   return (
-    <MobilePreferences title="Informacje">
-      <p>SchoolMusic · Radiowęzeł szkolny</p>
-      <h2>Harmonogram radia</h2>
-      {schedule.loading && <p>Ładowanie…</p>}
-      {schedule.error && <p role="alert">{schedule.error}</p>}
-      {schedule.data && (schedule.data.przerwy.length ? (
-        <ul className="mobile-option-list">
-          {schedule.data.przerwy.map((item) => (
-            <li key={item.id}>Przerwa {item.breakNumber} · {item.startAt.slice(11, 16)}–{item.endsAt.slice(11, 16)}</li>
-          ))}
-        </ul>
-      ) : <p>Nie ma zaplanowanych przerw.</p>)}
-    </MobilePreferences>
+    <section>
+      <PageHeading title="Informacje" description="SchoolMusic · Radiowęzeł szkolny" back={isMobile ? '#opcje' : '#glowna'} />
+      <section className="panel schedule-panel">
+        <SectionHeading title="Harmonogram radia" icon="calendar" />
+        <RequestState result={schedule} />
+        {schedule.data && (schedule.data.przerwy.length ? (
+          <ul className="schedule-list" role="list">
+            {schedule.data.przerwy.map((item) => (
+              <li key={item.id}><span>Przerwa {item.breakNumber}</span><span>{item.startAt.slice(11, 16)}–{item.endsAt.slice(11, 16)}</span></li>
+            ))}
+          </ul>
+        ) : <p className="panel-message">Nie ma zaplanowanych przerw.</p>)}
+      </section>
+    </section>
   )
 }
 
-function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContrast, onContrastChange, supportsVotingTarget }) {
+function RadioApp({ session, onLogout, onChangePassword, accountBusy, isMobile, theme, onThemeChange, highContrast, onContrastChange, supportsVotingTarget, canResetPasswords }) {
   const [page, setPage] = useState(currentPage)
   const [search, setSearch] = useState(null)
   const [selectedBreak, setSelectedBreak] = useState('')
@@ -174,14 +218,16 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
   const votingCanChange = !useVotingTarget || (target.data?.isOpen && eligibleBreakId != null)
   const votingBreakInfo = useVotingTarget
     ? (target.data?.startsAt ? { breakNumber: target.data.breakNumber, startAt: target.data.startsAt } : null)
-    : defaultBreak
+    : manualBreak || defaultBreak
   const plan = useApiData(showQueue && planBreakId ? `/queue/break/${planBreakId}/plan` : null, { interval: 10000, revision: queueRevision })
   const voting = useApiData(showVoting && votingBreakId ? `/queue/break/${votingBreakId}` : null, { token: isProjector ? undefined : token, interval: 10000, revision: queueRevision })
 
   useEffect(() => {
     function changePage() {
-      setPage(currentPage())
+      const nextPage = currentPage()
+      setPage(nextPage)
       setNotice(null)
+      if (nextPage !== 'szukaj') window.scrollTo(0, 0)
     }
 
     window.addEventListener('hashchange', changePage)
@@ -189,6 +235,7 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
   }, [])
 
   function openSearch() {
+    if (page === 'szukaj') return
     window.history.pushState({ schoolmusicSearch: true }, '', '#szukaj')
     setPage('szukaj')
     setNotice(null)
@@ -216,22 +263,24 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
     }
   }
 
-  function toggleFavorite(id, favorite) {
+  function toggleFavorite(track, favoriteId) {
     runAction(async () => {
-      await (favorite
-        ? request(`/tracks/favourites/${id}`, { token, method: 'DELETE' })
-        : request(`/tracks/${id}/favourites`, { token, method: 'POST' }))
+      if (favoriteId) {
+        await request(`/tracks/favourites/${favoriteId}`, { token, method: 'DELETE' })
+      } else {
+        const path = track.songId ? `/tracks/${track.songId}` : `/tracks/spotify/${encodeURIComponent(track.spotifyId)}`
+        await request(`${path}/favourites`, { token, method: 'POST' })
+      }
       setFavoriteRevision((previous) => previous + 1)
-      return favorite ? 'Usunięto z ulubionych.' : 'Dodano do ulubionych.'
+      return favoriteId ? 'Usunięto z ulubionych.' : 'Dodano do ulubionych.'
     })
   }
 
-  function propose(id) {
+  function propose(track) {
     if (!votingCanChange) return
     runAction(async () => {
-      const body = { songId: id }
       const targetBreakId = useVotingTarget ? eligibleBreakId : (isMobile ? planBreakId : manualBreak?.id)
-      if (targetBreakId) body.breakId = targetBreakId
+      const body = targetBreakId ? { ...track, breakId: targetBreakId } : track
       const data = await request('/queue/propose', { token, method: 'POST', body })
       setQueueRevision((previous) => previous + 1)
       return data?.message || 'Zgłoszono utwór.'
@@ -249,7 +298,7 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
     })
   }
 
-  if (isProjector) return <Projector status={status} plan={plan} voting={voting} schedule={schedule} breakNumber={breakNumber} isMobile={isMobile} />
+  if (isProjector) return <Projector status={status} plan={plan} voting={voting} schedule={schedule} breakNumber={breakNumber} highContrast={isMobile && highContrast} />
 
   const actions = {
     favorites: favoriteResult.data?.tracks ?? [],
@@ -268,65 +317,62 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
     />
   )
   const searchActions = { ...actions, propose, canPropose: votingCanChange }
-  const account = <Account session={session} busy={busy} onLogout={onLogout} />
+  const account = <Account session={session} busy={busy || accountBusy} onLogout={onLogout} onChangePassword={onChangePassword} />
   const themePicker = <ThemePicker theme={theme} onChange={onThemeChange} isMobile={isMobile} highContrast={highContrast} onContrastChange={onContrastChange} />
 
   return (
-    <div className={isMobile ? 'app-mobile' : 'app-desktop'} data-contrast={isMobile && highContrast ? 'high' : undefined}>
-      {!isMobile && <Navigation page={page} canOpenAdminPanel={canOpenAdminPanel} onOpenSearch={openSearch} />}
-      <main>
-        {!isSearchDialog && <ActionNotice notice={notice} />}
-        {isHome && (
-          <Home
-            status={status}
-            plan={plan}
-            voting={voting}
-            target={target}
-            votingCanChange={votingCanChange}
-            favoriteResult={favoriteResult}
-            actions={actions}
-            onVote={vote}
-            isMobile={isMobile}
-            breakPicker={breakPicker}
-          />
-        )}
-        {isVotingPage && (
-          <div className="voting-page">
-            {!isMobile && <><h1>Głosowanie</h1>{breakPicker}</>}
-            <section>
-              {isMobile ? <h1 className="mobile-page-heading">Dodaj</h1> : <h2>Dodaj</h2>}
-              <TrackSearch search={search} setSearch={setSearch} actions={searchActions} mobile={isMobile}>
-                {isMobile && search && target.error && <p role="alert">{target.error}</p>}
-              </TrackSearch>
-            </section>
-            {(!isMobile || !search) && <VotingList voting={voting} target={target} votingCanChange={votingCanChange}
-              actions={actions} onVote={vote} title="Głosuj" mobile={isMobile} breakInfo={votingBreakInfo} />}
-            {isMobile && search && target.data?.isOpen === false && <p className="action-notice">{target.data.reason}</p>}
-          </div>
-        )}
-        {page === 'ulubione' && <Favorites result={favoriteResult} actions={actions} standalone mobile={isMobile} />}
-        {(page === 'opcje' || (isMobile && page === 'ustawienia')) && <Options canOpenAdminPanel={canOpenAdminPanel} />}
-        {!isMobile && ['ustawienia', 'konto', 'styl'].includes(page) && (
-          <Settings onStylePage={page === 'styl'} account={account} themePicker={themePicker} />
-        )}
-        {isMobile && page === 'konto' && <MobilePreferences title="Konto">{account}</MobilePreferences>}
-        {isMobile && page === 'styl' && <MobilePreferences title="Styl">{themePicker}</MobilePreferences>}
-        {page === 'informacje' && <RadioInformation />}
-        {page === 'statystyki' && <Statistics isMobile={isMobile} />}
-        {page === 'historia' && <Statistics isMobile={isMobile} history />}
-        {page === 'prezentacja' && <Presentation session={session} isMobile={isMobile} />}
-        {page === adminPage && (
-          <div className="admin-page">
-            {isMobile && <a href="#opcje" className="mobile-icon-button" aria-label="Wróć do opcji"><Icon name="back" /></a>}
-            <h1>Panel administratora</h1>
-            {canOpenAdminPanel ? <AdminPanel session={session} /> : <p>Nie masz dostępu do panelu administratora.</p>}
-          </div>
-        )}
-      </main>
-      {isMobile && <Navigation page={page} isMobile />}
+    <div className={`app-shell ${isMobile ? 'app-mobile' : 'app-desktop'}`} data-contrast={isMobile && highContrast ? 'high' : undefined}>
+      {!isMobile && <DesktopSidebar page={page} canOpenAdminPanel={canOpenAdminPanel} onOpenSearch={openSearch} />}
+      <div className="app-content">
+        <Topbar page={page} isMobile={isMobile} username={session.username} onOpenSearch={openSearch} />
+        <main className="app-main">
+          {!isSearchDialog && notice && <div className="app-notice"><ActionNotice notice={notice} /></div>}
+          {isHome && (
+            <Home status={status} plan={plan} voting={voting} target={target} votingCanChange={votingCanChange}
+              actions={actions} onVote={vote} isMobile={isMobile} breakPicker={breakPicker}
+              votingBreakInfo={votingBreakInfo} onOpenSearch={openSearch} />
+          )}
+          {isVotingPage && (
+            <div className="voting-page">
+              <PageHeading title="Głosowanie" description="Zaproponuj utwór lub zagłosuj na propozycje innych osób.">
+                {!isMobile && breakPicker}
+              </PageHeading>
+              <div className="card-grid">
+                <section className="panel voting-search">
+                  <SectionHeading title="Wyszukaj utwór" description="Katalog radiowęzła i Spotify" icon="search" />
+                  <TrackSearch search={search} setSearch={setSearch} token={token} actions={searchActions} live={isMobile}>
+                    {search && target.error && <p role="alert">{target.error}</p>}
+                    {search && target.data?.isOpen === false && <p>{target.data.reason}</p>}
+                  </TrackSearch>
+                </section>
+                {(!isMobile || !search) && <VotingList voting={voting} target={target} votingCanChange={votingCanChange}
+                  actions={actions} onVote={vote} title="Propozycje" breakInfo={votingBreakInfo} />}
+              </div>
+            </div>
+          )}
+          {page === 'ulubione' && <Favorites result={favoriteResult} actions={actions} />}
+          {(page === 'opcje' || (isMobile && page === 'ustawienia')) && <Options canOpenAdminPanel={canOpenAdminPanel} />}
+          {!isMobile && ['ustawienia', 'konto', 'styl'].includes(page) && (
+            <Settings onStylePage={page === 'styl'} account={account} themePicker={themePicker} />
+          )}
+          {isMobile && page === 'konto' && <PreferencePage title="Konto">{account}</PreferencePage>}
+          {isMobile && page === 'styl' && <PreferencePage title="Styl">{themePicker}</PreferencePage>}
+          {page === 'informacje' && <RadioInformation isMobile={isMobile} />}
+          {page === 'statystyki' && <Statistics token={token} isMobile={isMobile} />}
+          {page === 'historia' && <Statistics isMobile={isMobile} history />}
+          {page === 'prezentacja' && <Presentation session={session} isMobile={isMobile} />}
+          {page === adminPage && (
+            <div className="admin-page">
+              <PageHeading title="Panel administratora" description="Zarządzaj muzyką i pracą radiowęzła." back={isMobile ? '#opcje' : undefined} />
+              {canOpenAdminPanel ? <AdminPanel session={session} canResetPasswords={canResetPasswords} /> : <p className="action-notice" role="status">Nie masz dostępu do panelu administratora.</p>}
+            </div>
+          )}
+        </main>
+      </div>
+      {isMobile && <MobileTabs page={page} />}
       {isSearchDialog && (
         <SearchDialog onClose={closeSearch}>
-          <TrackSearch search={search} setSearch={setSearch} actions={searchActions} desktop>
+          <TrackSearch search={search} setSearch={setSearch} token={token} actions={searchActions}>
             <ActionNotice notice={notice} />
             {target.error && <p role="alert">{target.error}</p>}
             {target.data?.isOpen === false && <p>{target.data.reason}</p>}
@@ -340,6 +386,7 @@ function RadioApp({ session, onLogout, isMobile, theme, onThemeChange, highContr
 }
 
 function App() {
+  useButtonPress()
   const isMobile = useMobileLayout()
   const [theme, setTheme] = useState(initialTheme)
   const [highContrast, setHighContrast] = useState(() => {
@@ -358,12 +405,21 @@ function App() {
   const canRegister = capabilities.data?.allowLocalRegistration !== false
   const logout = useSessionRefresh(session, setSession, setNotice)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
 
   function changeTheme(value) {
-    setTheme(value)
+    if (document.startViewTransition && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const root = document.documentElement
+      root.classList.add('capture-theme')
+      document.startViewTransition(() => {
+        root.classList.remove('capture-theme')
+        flushSync(() => setTheme(value))
+      })
+    } else {
+      setTheme(value)
+    }
     try {
       window.localStorage.setItem(themeKey, value)
     } catch {
@@ -411,34 +467,52 @@ function App() {
     }
   }
 
-  const switchForm = (canRegister || registering) && (
-    <p className={`auth-switch${registering ? ' auth-switch-center' : ''}`}>
-      {registering && 'Masz już konto? '}
-      <button type="button" disabled={busy} onClick={() => {
-        setRegistering(!registering)
-        setNotice(null)
-      }}>
-        {registering ? 'Zaloguj się' : 'Utwórz konto'}
-      </button>
-    </p>
-  )
+  async function changePassword(currentPassword, newPassword) {
+    setBusy(true)
+    try {
+      const data = await request('/auth/change-password', {
+        method: 'POST', token: session.jwtSecurityToken, body: { currentPassword, newPassword },
+      })
+      setLoginName(session.username)
+      setNotice({ message: data?.message || 'Hasło zostało zmienione. Zaloguj się ponownie.' })
+      setSession(null)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return session ? (
-    <RadioApp session={session} onLogout={signOut} isMobile={isMobile} theme={theme} onThemeChange={changeTheme}
-      highContrast={highContrast} onContrastChange={changeContrast} supportsVotingTarget={Boolean(capabilities.data || session.refreshToken)} />
+    <RadioApp session={session} onLogout={signOut} onChangePassword={changePassword} accountBusy={busy}
+      isMobile={isMobile} theme={theme} onThemeChange={changeTheme} highContrast={highContrast} onContrastChange={changeContrast}
+      supportsVotingTarget={Boolean(capabilities.data || session.refreshToken)} canResetPasswords={capabilities.data?.adminDefaultPasswordResetEnabled} />
   ) : (
     <div className="login-screen" data-contrast={isMobile && highContrast ? 'high' : undefined}>
-      <main className="login-card">
-        <h1>{registering ? 'Utwórz konto' : 'Zaloguj się'}</h1>
-        <p className="auth-description">{registering
-          ? 'Utwórz konto bez używania loginu szkolnego.'
-          : capabilities.data?.emailLoginEnabled
-            ? 'Użyj loginu lub zweryfikowanego e-maila.'
-            : 'Użyj loginu szkolnego lub loginu konta SchoolMusic.'}</p>
-        <ActionNotice notice={notice} />
-        {registering
-          ? <Registration busy={busy} onRegister={submitAuth}>{switchForm}</Registration>
-          : <Account busy={busy} onLogin={submitAuth} loginName={loginName}>{switchForm}</Account>}
+      <AuthPoster />
+      <main className="auth-main">
+        <div className="login-card">
+          <p className="eyebrow auth-label">Twoje konto</p>
+          <h1>{registering ? 'Utwórz konto' : 'Zaloguj się'}</h1>
+          <p className="auth-description">{registering
+            ? 'Utwórz konto SchoolMusic bez używania loginu szkolnego.'
+            : capabilities.data?.emailLoginEnabled
+              ? 'Użyj loginu lub zweryfikowanego adresu e-mail.'
+              : 'Użyj loginu szkolnego lub loginu konta SchoolMusic.'}</p>
+          <ActionNotice notice={notice} />
+          {registering
+            ? <Registration busy={busy} onRegister={submitAuth} />
+            : <Account busy={busy} onLogin={submitAuth} loginName={loginName} />}
+          {(canRegister || registering) && (
+            <p className="auth-switch">
+              {registering ? 'Masz już konto?' : 'Nie masz konta?'}{' '}
+              <button type="button" className="text-button" disabled={busy} onClick={() => {
+                setRegistering(!registering)
+                setNotice(null)
+              }}>
+                {registering ? 'Zaloguj się' : 'Utwórz konto'}
+              </button>
+            </p>
+          )}
+        </div>
       </main>
     </div>
   )

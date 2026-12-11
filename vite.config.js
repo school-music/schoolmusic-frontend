@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
+      port: 5174,
       proxy: {
         '/api': {
           target: BACKEND_URL || 'http://localhost:8080',

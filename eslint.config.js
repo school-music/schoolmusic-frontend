@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'schoolmusic-backend (old)/']),
+  globalIgnores(['dist', 'schoolmusic-backend (old)/', '.opencode/skills/impeccable/']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

@@ -1,0 +1,99 @@
+.presentation-page > .action-notice { margin-bottom: var(--layout-gap); }
+
+.presentation-page > .card-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 40px);
+}
+
+.presentation-catalog, .presentation-audio-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+
+.presentation-catalog > .section-heading { padding: 0; border: 0; }
+.presentation-catalog .section-heading h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.presentation-catalog .pagination { padding: 0; border: 0; }
+.presentation-subtitle { color: var(--muted); font-size: 0.84rem; }
+
+.panel.presentation-audio-card { block-size: auto; padding-bottom: var(--panel-padding); overflow: visible; }
+.presentation-audio-card > :not(.section-heading) { min-width: 0; margin-inline: var(--panel-padding); }
+
+.vlc-deck {
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--shell);
+}
+
+.vlc-deck > .request-state { padding: 12px var(--panel-padding) 0; }
+.vlc-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px var(--panel-padding); padding: var(--panel-padding); }
+
+.vlc-now-playing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vlc-track { display: grid; flex: 1 1 140px; min-width: 0; gap: 4px; }
+.vlc-track strong { margin-top: 4px; font: 700 clamp(1.1rem, 2.4vw, 1.6rem)/1.15 var(--display-font); letter-spacing: -0.035em; }
+.vlc-track > span:last-child { color: var(--muted); font-size: 0.85rem; }
+.vlc-track :is(strong, span) { overflow-wrap: anywhere; }
+.vlc-track .status-tag { white-space: normal; }
+
+.vlc-transport, .presentation-filter-form, .presentation-item-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.vlc-seek-row, .vlc-volume-row, .vlc-volume-slider { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.vlc-seek-row { color: var(--muted); font: 0.76rem/1.4 var(--mono); }
+.vlc-volume-row { flex-wrap: wrap; }
+.vlc-volume-slider { flex: 1 1 11rem; color: var(--muted); font-size: 0.78rem; }
+.vlc-volume-slider input, .vlc-seek-row input { flex: 1; min-width: 0; }
+
+.presentation-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.83rem; cursor: pointer; }
+.presentation-toggle input { flex: none; margin: 0; }
+.presentation-filter-form input[type='search'] { flex: 1 1 10rem; }
+.presentation-filter-form .button { min-height: 42px; }
+
+.presentation-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.presentation-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.presentation-list li.is-active { background: var(--accent-soft); }
+
+.presentation-item-meta { display: grid; flex: 1 1 9rem; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.presentation-item-meta strong { font-size: 0.86rem; }
+.presentation-item-meta span { color: var(--muted); font-size: 0.75rem; }
+.presentation-item-actions .button { min-height: 35px; padding-inline: 8px; font-size: 0.76rem; }
+
+.presentation-audio-form, .presentation-audio-options, .presentation-scheduled-list { display: grid; gap: 10px; }
+.presentation-audio-form > label { display: grid; gap: 5px; min-width: 0; font-size: 0.82rem; font-weight: 625; }
+.presentation-audio-form > .button { justify-self: start; }
+.presentation-scheduled-list { padding-top: 12px; border-top: 1px solid var(--line); }
+.presentation-scheduled-list h3 { font: 700 1.1rem/1.25 var(--display-font); }
+
+@media (min-width: 960px) {
+  .vlc-controls { grid-template-columns: minmax(0, 1fr) minmax(16rem, 19rem); }
+  .vlc-now-playing { grid-column: 1 / -1; }
+  .presentation-audio-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--layout-gap); }
+  .presentation-audio-form > :is(.segmented, .button) { grid-column: 1 / -1; }
+}

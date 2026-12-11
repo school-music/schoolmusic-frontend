@@ -1,0 +1,138 @@
+@font-face {
+  font-family: 'Inter Variable';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('/fonts/space-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+:root {
+  --body-font: 'Inter Variable', system-ui, sans-serif;
+  --display-font: 'Space Grotesk Variable', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  /* Modern dashboard: neutral surfaces and controls, chart colors for radio activity. */
+  --canvas: light-dark(#fff, #0a0a0a);
+  --shell: light-dark(#fafafa, #171717);
+  --panel: light-dark(#fff, #171717);
+  --raised: light-dark(#f5f5f5, #262626);
+  --hover: light-dark(#ebebeb, #303030);
+  --line: light-dark(#e5e5e5, #303030);
+  --line-strong: light-dark(#bdbdbd, #525252);
+  --text: light-dark(#0a0a0a, #fafafa);
+  --muted: light-dark(#737373, #a1a1a1);
+  --accent: light-dark(#171717, #e5e5e5);
+  --accent-ink: light-dark(#fafafa, #171717);
+  --chart-orange: #f54a00;
+  --chart-teal: #009689;
+  --accent-text: light-dark(#006e65, #66d5c8);
+  --accent-soft: color-mix(in srgb, var(--chart-teal) 10%, var(--panel));
+  --accent-line: color-mix(in srgb, var(--chart-teal) 35%, var(--line));
+  --danger: light-dark(#c4000a, #ff6467);
+  --heart: light-dark(#c60038, #ff809f);
+  --page-gutter: clamp(24px, 3.5vw, 54px);
+  --panel-padding: 20px;
+  --layout-gap: 18px;
+  --page-width: 1440px;
+  --card-height: clamp(19rem, 38svh, 23rem);
+  --card-radius: 12px;
+
+  color-scheme: light;
+  color: var(--text);
+  background: var(--canvas);
+  font: 16px/1.5 var(--body-font);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  :root[data-theme='light'] { color-scheme: light; }
+  :root[data-theme='dark'] { color-scheme: dark; }
+}
+
+/* Wipe away just the old snapshot so the new theme stays interactive underneath. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { view-transition-name: none; }
+  :root.capture-theme { view-transition-name: previous-theme; }
+  :root:active-view-transition * { transition-duration: 0s; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(previous-theme) { animation: none; }
+  ::view-transition-old(previous-theme) { animation: theme-wipe 800ms ease-in-out both; }
+}
+
+@keyframes theme-wipe {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(100% 0 0); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; }
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, input, select { font: inherit; color: inherit; }
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+button:disabled, input:disabled, select:disabled { opacity: 0.55; }
+input { min-width: 0; }
+::placeholder { color: var(--muted); opacity: 1; }
+input:is([type='radio'], [type='checkbox'], [type='range']) { accent-color: var(--accent); }
+
+:is(input:not([type='radio'], [type='checkbox'], [type='range']), select) {
+  min-height: 42px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--canvas);
+}
+
+input[type='file'] { padding: 5px; }
+
+input::file-selector-button {
+  margin-right: 10px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+}
+
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+[role='alert'] { color: var(--danger); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+.ui-icon { display: block; flex: none; }
+
+.ui-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

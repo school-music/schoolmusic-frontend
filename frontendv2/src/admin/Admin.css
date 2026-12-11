@@ -1,0 +1,79 @@
+.admin-sections { display: grid; gap: 24px; }
+.admin-section { min-width: 0; }
+.admin-section + .admin-section { padding-top: 24px; border-top: 1px solid var(--line); }
+.admin-section > .section-heading { padding: 0 0 12px; border: 0; }
+
+.admin-body, .admin-stack {
+  display: grid;
+  align-items: start;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-stack > p:not([role]), .admin-body > p:not([role]) { color: var(--muted); font-size: 0.83rem; }
+.admin-stack h3 { font: 700 1.15rem/1.3 var(--display-font); letter-spacing: -0.025em; }
+
+.admin-form, .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-form label, .admin-field {
+  display: grid;
+  flex: 0 1 auto;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.admin-form input, .admin-form select, .admin-field select { max-width: 100%; }
+.admin-form input[type='search'] { width: min(220px, 100%); }
+.admin-form .button { min-height: 42px; }
+.admin-field { width: fit-content; }
+
+.admin-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-form legend { margin-bottom: 8px; padding: 0; font-size: 0.8rem; font-weight: 650; }
+.admin-form input[type='number'] { width: 10ch; }
+.admin-list { margin: 0; padding: 0; border-top: 1px solid var(--line); list-style: none; }
+
+.admin-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-width: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-list small { display: block; color: var(--muted); font-size: 0.77rem; }
+.admin-user-actions { margin-inline-start: auto; }
+.admin-pagination { padding: 0; border-top: 0; }
+
+.admin-player-status {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-player-status strong { font-family: var(--display-font); font-size: 1.15rem; }
+.admin-player-status p { color: var(--muted); font-size: 0.82rem; }
